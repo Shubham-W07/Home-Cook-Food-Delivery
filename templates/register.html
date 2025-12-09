@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Register</h2>
+{% if form.errors %}
+    <div class="alert alert-danger">
+        <ul>
+            {% for field, errors in form.errors.items() %}
+                {% for error in errors %}
+                    <li>{{ error }}</li>
+                {% endfor %}
+            {% endfor %}
+        </ul>
+    </div>
+{% endif %}
+<form method="POST" action="{{ url_for('register') }}" enctype="multipart/form-data">
+    {{ form.hidden_tag() }}
+    
+    <div class="form-group">
+        {{ form.username.label(class="form-control-label") }}
+        {{ form.username(class="form-control") }}
+    </div>
+    
+    <div class="form-group">
+        {{ form.email.label(class="form-control-label") }}
+        {{ form.email(class="form-control") }}
+    </div>
+    
+    <div class="form-group">
+        {{ form.password.label(class="form-control-label") }}
+        {{ form.password(class="form-control", placeholder="Enter your password") }}
+        {% for error in form.password.errors %}
+            <span class="text-danger">{{ error }}</span>
+        {% endfor %}
+    </div>
+    
+    <div class="form-group">
+        {{ form.confirm_password.label(class="form-control-label") }}
+        {{ form.confirm_password(class="form-control", placeholder="Confirm your password") }}
+        {% for error in form.confirm_password.errors %}
+            <span class="text-danger">{{ error }}</span>
+        {% endfor %}
+    </div>
+    
+    <div class="form-group">
+        {{ form.is_cook(class="form-check-input") }} 
+        {{ form.is_cook.label(class="form-check-label") }} Register as Cook
+    </div>
+    
+    <div class="form-group">
+        {{ form.is_delivery_personnel(class="form-check-input") }} 
+        {{ form.is_delivery_personnel.label(class="form-check-label") }} Register as Delivery Personnel
+    </div>
+    
+    <button type="submit" class="btn btn-primary">Register</button>
+</form>
+{% endblock %}

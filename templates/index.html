@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="text-center my-5">
+    <h1 class="display-4">Welcome to Food Delivery!</h1>
+    <p class="lead">Your favorite meals delivered straight to your door.</p>
+    <a href="{{ url_for('register') }}" class="btn btn-primary btn-lg">Get Started</a>
+</div>
+
+<div class="row my-4">
+    <div class="col-md-4">
+        <div class="card shadow">
+            <img src="{{ url_for('static', filename='food_images/meal1.jpeg') }}" class="card-img-top" alt="Delicious Meals">
+            <div class="card-body">
+                <h5 class="card-title">Delicious Meals</h5>
+                <p class="card-text">Choose from a wide variety of delicious meals from local cooks.</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card shadow">
+            <img src="{{ url_for('static', filename='food_images/meal2.jpeg') }}" class="card-img-top" alt="Fast Delivery">
+            <div class="card-body">
+                <h5 class="card-title">Fast Delivery</h5>
+                <p class="card-text">Enjoy fast and reliable delivery to your doorstep.</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card shadow">
+            <img src="{{ url_for('static', filename='food_images/meal3.jpeg') }}" class="card-img-top" alt="Home-Cooked Goodness">
+            <div class="card-body">
+                <h5 class="card-title">Home-Cooked Goodness</h5>
+                <p class="card-text">Experience the warmth of home-cooked meals made by local chefs.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Optional: JavaScript for location access -->
+<script>
+    // Optional: Implement location access and handling if required.
+    function requestLocation() {
+        if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(showPosition, showError);
+        } else {
+            alert("Geolocation is not supported by this browser.");
+        }
+    }
+
+    function showPosition(position) {
+        console.log("Latitude: " + position.coords.latitude);
+        console.log("Longitude: " + position.coords.longitude);
+        // You may want to send this information to your server or use it accordingly.
+    }
+
+    function showError(error) {
+        switch(error.code) {
+            case error.PERMISSION_DENIED:
+                alert("User denied the request for Geolocation.");
+                break;
+            case error.POSITION_UNAVAILABLE:
+                alert("Location information is unavailable.");
+                break;
+            case error.TIMEOUT:
+                alert("The request to get user location timed out.");
+                break;
+            case error.UNKNOWN_ERROR:
+                alert("An unknown error occurred.");
+                break;
+        }
+    }
+
+    // Call requestLocation() when the page loads, if needed.
+    // requestLocation();
+</script>
+{% endblock %}

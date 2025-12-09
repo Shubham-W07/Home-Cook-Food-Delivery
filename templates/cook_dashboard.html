@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2 class="order-item">Cook Dashboard</h2>
+<a href="{{ url_for('add_dish') }}" class="btn btn-success mb-3">Add Dish</a>
+
+<!-- Notify users about location-based services -->
+<div class="alert alert-info" role="alert">
+    <strong>Note:</strong> Please ensure your location is enabled for accurate dish visibility to consumers.
+</div>
+
+<h3 class="order-item">Your Location</h3>
+<p class="order-item">Latitude: {{ current_user.lat }}</p>
+<p class="order-item">Longitude: {{ current_user.lng }}</p>
+
+<!-- Update Location Button -->
+<button onclick="requestLocation()" class="btn btn-secondary mb-3">Update My Location</button>
+
+<h3 class="order-item">Your Dishes</h3>
+<div class="row">
+    {% if dishes %}
+        {% for dish in dishes %}
+        <div class="col-md-4">
+            <div class="card mb-3">
+                <img src="{{ url_for('static', filename='dish_images/' + dish.image_file) }}" alt="{{ dish.name }}" class="card-img-top" style="height: 200px; object-fit: cover;">
+                <div class="card-body">
+                    <h5 class="card-title">{{ dish.name }}</h5>
+                    <p class="card-text">Description: {{ dish.description }}</p>
+                    <p class="card-text">Cook: {{ dish.cook.username }}</p>
+                    <p class="card-text">Price: Rs. {{ dish.price }}</p>
+                    <form action="{{ url_for('remove_dish', dish_id=dish.id) }}" method="POST" style="display: inline;">
+                        <button type="submit" class="btn btn-danger" onclick="return confirm('Are you sure you want to delete this dish?');">Remove</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    {% else %}
+        <p class="order-item">No dishes available. Please add some dishes!</p>
+    {% endif %}
+</div>
+
+<h3 class="order-item">Your Orders</h3>
+<ul class="list-unstyled">
+    {% if orders %}
+        {% for order in orders %}
+        <li class="order-item">
+            Order for <strong>{{ order.dish.name }}</strong> by <strong>{{ order.consumer.username }}</strong> on 
+            <strong>{{ order.order_date.strftime('%Y-%m-%d %H:%M:%S') }}</strong>
+        </li>
+        {% endfor %}
+    {% else %}
+        <li class="order-item">No orders yet.</li>
+    {% endif %}
+</ul>
+
+<!-- JavaScript for location access -->
+<script>
+    function requestLocation() {
+        if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(showPosition, showError);
+        } else {
+            alert("Geolocation is not supported by this browser.");
+        }
+    }
+
+    function showPosition(position) {
+        const lat = position.coords.latitude;
+        const lng = position.coords.longitude;
+
+        // Send location data to the cook update location route
+        fetch("/update_location/cook", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ lat: lat, lng: lng })
+        })
+        .then(response => {
+            if (response.ok) {
+                alert("Cook location updated successfully!");
+            } else {
+                alert("Failed to update cook location.");
+            }
+        })
+        .catch(error => {
+            console.error("Error:", error);
+            alert("Error occurred while updating cook location.");
+        });
+    }
+
+    function showError(error) {
+        switch (error.code) {
+            case error.PERMISSION_DENIED:
+                alert("User denied the request for Geolocation.");
+                break;
+            case error.POSITION_UNAVAILABLE:
+                alert("Location information is unavailable.");
+                break;
+            case error.TIMEOUT:
+                alert("The request to get user location timed out.");
+                break;
+            case error.UNKNOWN_ERROR:
+                alert("An unknown error occurred.");
+                break;
+        }
+    }
+</script>
+
+{% endblock %}

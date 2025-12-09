@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2>Welcome, {{ current_user.username }}!</h2>
+<!-- Optional: Notify users about location-based filtering -->
+<div class="alert alert-info" role="alert">
+    <strong>Note:</strong> Please ensure your location is enabled for accurate dish recommendations based on your proximity to the cooks.
+</div>
+
+<div class="alert alert-info" role="alert">
+    <strong>Your current location:</strong> Latitude: {{ current_user.lat }}, Longitude: {{ current_user.lng }}
+</div>
+
+<!-- Notification for dishes within range -->
+<div class="alert alert-success" role="alert">
+    <strong>All displayed dishes are within a 2 km range of your location!</strong>
+</div>
+
+<!-- Button to update location -->
+<button onclick="requestLocation()" class="btn btn-secondary">Update My Location</button>
+
+<div class="row">
+    {% for dish in dishes %}
+    <div class="col-md-4">
+        <div class="card mb-3">
+            <img src="{{ url_for('static', filename='dish_images/' + dish.image_file) }}" alt="{{ dish.name }}" class="card-img-top" style="height: 200px; object-fit: cover;">
+            <div class="card-body">
+                <h5 class="card-title">{{ dish.name }}</h5>
+                <p class="card-text">Description: {{ dish.description }}</p> 
+                <p class="card-text">Cook: {{ dish.cook.username }}</p>
+                <p class="card-text">Price: Rs.{{ dish.price }}</p>
+                <a href="{{ url_for('order_dish', dish_id=dish.id) }}" class="btn btn-primary">Order</a>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- JavaScript for location access -->
+<script>
+    function requestLocation() {
+        if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(showPosition, showError);
+        } else {
+            alert("Geolocation is not supported by this browser.");
+        }
+    }
+
+    function showPosition(position) {
+        const lat = position.coords.latitude;
+        const lng = position.coords.longitude;
+
+        // Send location data to the consumer update location route
+        fetch("/update_location/consumer", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ lat: lat, lng: lng })
+        })
+        .then(response => {
+            if (response.ok) {
+                alert("Consumer location updated successfully!");
+            } else {
+                alert("Failed to update consumer location.");
+            }
+        })
+        .catch(error => {
+            console.error("Error:", error);
+            alert("Error occurred while updating consumer location.");
+        });
+    }
+
+    function showError(error) {
+        switch (error.code) {
+            case error.PERMISSION_DENIED:
+                alert("User denied the request for Geolocation.");
+                break;
+            case error.POSITION_UNAVAILABLE:
+                alert("Location information is unavailable.");
+                break;
+            case error.TIMEOUT:
+                alert("The request to get user location timed out.");
+                break;
+            case error.UNKNOWN_ERROR:
+                alert("An unknown error occurred.");
+                break;
+        }
+    }
+
+    // Call requestLocation() when the page loads
+    window.onload = requestLocation;
+</script>
+
+{% endblock %}

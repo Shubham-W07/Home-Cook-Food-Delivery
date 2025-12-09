@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2>Add New Dish</h2>
+
+<!-- Optional: Notify users about location-based services -->
+<div class="alert alert-info" role="alert">
+    <strong>Note:</strong> Please ensure your location is enabled for accurate dish recommendations based on your proximity to consumers.
+</div>
+
+<form method="POST" action="{{ url_for('add_dish') }}" enctype="multipart/form-data">  <!-- Add enctype for file upload -->
+    {{ form.hidden_tag() }}
+    <div class="form-group">
+        {{ form.name.label(class="form-control-label") }}
+        {{ form.name(class="form-control form-control-lg") }}  <!-- Optional: Add form-control-lg for larger input -->
+    </div>
+    <div class="form-group">
+        {{ form.description.label(class="form-control-label") }}
+        {{ form.description(class="form-control") }}
+    </div>
+    <div class="form-group">
+        {{ form.price.label(class="form-control-label") }}
+        {{ form.price(class="form-control") }}
+    </div>
+    <div class="form-group">
+        {{ form.image.label(class="form-control-label") }}  <!-- Add label for image upload -->
+        {{ form.image(class="form-control-file") }}  <!-- Add input for image upload -->
+    </div>
+    <button type="submit" class="btn btn-success">Add Dish</button>
+</form>
+{% endblock %}

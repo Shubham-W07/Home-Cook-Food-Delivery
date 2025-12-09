@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Delivery Dashboard</h2>
+
+{% if orders %}
+    <table class="table table-bordered table-hover">
+        <thead>
+            <tr>
+                <th>Order ID</th>
+                <th>Dish Name</th>
+                <th>Consumer ID</th>
+                <th>Order Date</th>
+                <th>Status</th>
+                <th>Pick-up Location</th> <!-- New column for pickup location -->
+                <th>Drop Location</th> <!-- New column for drop location -->
+            </tr>
+        </thead>
+        <tbody>
+            {% for order in orders %}
+            <tr>
+                <td>{{ order.id }}</td>
+                <td>{{ order.dish.name }}</td>
+                <td>{{ order.consumer_id }}</td>
+                <td>{{ order.order_date.strftime('%Y-%m-%d %H:%M') }}</td> <!-- Updated to use order_date -->
+                <td>{{ order.delivery_status }}</td>
+                <td>
+                    <a href="https://www.google.com/maps?q={{ order.dish.cook.lat }},{{ order.dish.cook.lng }}" target="_blank">
+                        View Pick-up Location
+                    </a>
+                </td>
+                <td>
+                    <a href="https://www.google.com/maps?q={{ order.consumer_order.lat }},{{ order.consumer_order.lng }}" target="_blank">
+                        View Drop Location
+                    </a>
+                </td>
+                
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+{% else %}
+    <p>No orders available at the moment.</p>
+{% endif %}
+{% endblock %}
